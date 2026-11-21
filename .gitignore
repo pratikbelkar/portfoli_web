@@ -1,2 +1,6 @@
 # Ignore dependencies
 node_modules/
+
+# Local-only files
+.DS_Store
+.claude/

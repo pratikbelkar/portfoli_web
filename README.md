@@ -1,6 +1,6 @@
 # Pratik Belkar — Portfolio
 
-A responsive static portfolio for Pratik Belkar, a Flutter and MERN developer with Python, database, and AI skills. It features real work experience, selected projects, a 3D inspired hero, dark and light modes, and a WhatsApp contact form. No build step is needed to publish it.
+A responsive static portfolio for Pratik Belkar, a Flutter and MERN developer with Python, database, and AI skills. It features real work experience, selected projects, an editorial layout (Instrument Serif + Geist), light and dark modes, and scroll and hover animations that switch off for visitors who prefer reduced motion, and a WhatsApp contact form. No build step is needed to publish it.
 
 ## Preview locally
 
@@ -16,9 +16,10 @@ Open [http://localhost:8000](http://localhost:8000). Stop the server with `Ctrl+
 
 - Edit `index.html` for your introduction, skills, project descriptions, links, email address, and phone number.
 - Replace project screenshots in `assets/` and update their image paths in `index.html`.
+- The Live apps section (Unfeel, Wordgate, Cric76) uses Google Play screenshots and icons saved in `assets/apps/`. To add another live app, copy one `<article class="app">` block and set its `--brand` colour in `styles.css`.
 - The latest résumé is at `assets/resume/pratik_flutter_resume.pdf`. Replace that file when you update it again; the download link will keep working.
-- Edit `styles.css` for colors and layout; `script.js` controls the mobile menu, theme toggle, reveal effects, 3D motion, and WhatsApp message handoff.
-- The skills section includes AI specialization and the tools Cursor, Codex, and Claude. Add a real AI project link and screenshot when you have one to feature.
+- Edit `styles.css` for colors and layout; `script.js` controls the mobile menu, theme toggle, scroll reveals, hero parallax, tech marquee, email copy button and WhatsApp message handoff. Tech icons in the marquee come from Simple Icons (CC0) and are saved in `assets/stack/`. Colors live as tokens at the top of `styles.css`.
+- The About section lists Cursor, Codex, and Claude as tools. Add a real AI project to Selected work when you have one to feature.
 - The contact form opens WhatsApp with a prefilled message to `+91 93079 23973`. Visitors review and send the message in WhatsApp. There is no form server or stored message history on this website.
 - The website and résumé both use `belkarpratik2002@gmail.com`.
 
