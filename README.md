@@ -18,7 +18,7 @@ Open [http://localhost:8000](http://localhost:8000). Stop the server with `Ctrl+
 - Replace project screenshots in `assets/` and update their image paths in `index.html`.
 - Online Chitti has no screenshots yet: when it launches, copy the Unfeel block for it and remove the `chitti` title card from `script.js`. The other apps (Unfeel, Wordgate, Cric76) use Google Play screenshots and icons saved in `assets/apps/`. To add another live app, copy one `<article class="entry app">` block, change its `data-stage` name and image paths, and add a `--tint` colour for that name next to the other `.stage[data-app]` rules in `styles.css`.
 - The latest résumé is at `assets/resume/pratik_flutter_resume.pdf`. Replace that file when you update it again; the download link will keep working.
-- Edit `styles.css` for colors and layout; `script.js` controls the theme toggle, active menu item, pinned app screen, scroll reveals, email copy button and WhatsApp message handoff. The GitHub icon comes from Simple Icons (CC0). Colors live as tokens at the top of `styles.css`.
+- Edit `styles.css` for colors and layout; `script.js` controls the theme toggle, cursor glow, active menu item, pinned app screen, scroll reveals, email copy button and WhatsApp message handoff. The GitHub icon comes from Simple Icons (CC0). Colors live as tokens at the top of `styles.css`.
 - The About section lists Cursor, Codex, and Claude as tools. Add a real AI project to Side projects when you have one to feature.
 - The contact form opens WhatsApp with a prefilled message to `+91 93079 23973`. Visitors review and send the message in WhatsApp. There is no form server or stored message history on this website.
 - The website and résumé both use `belkarpratik2002@gmail.com`.

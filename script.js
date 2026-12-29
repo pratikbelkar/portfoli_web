@@ -7,7 +7,7 @@ const themeMeta = document.querySelector('meta[name="theme-color"]');
 function syncThemeControl() {
   const isLight = root.dataset.theme === 'light';
   themeButton?.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
-  if (themeMeta) themeMeta.content = isLight ? '#f2f5f0' : '#0d1512';
+  if (themeMeta) themeMeta.content = isLight ? '#f1f5fb' : '#0f172a';
 }
 syncThemeControl();
 
@@ -101,6 +101,27 @@ const queueScroll = () => {
 addEventListener('scroll', queueScroll, { passive: true });
 addEventListener('resize', queueScroll);
 onScroll();
+
+/* ---------- Soft light that trails the cursor ---------- */
+const glow = document.querySelector('.glow');
+if (glow && !reducedMotion) {
+  let x = 0, y = 0, toX = 0, toY = 0, moving = false;
+  const follow = () => {
+    x += (toX - x) * 0.18;
+    y += (toY - y) * 0.18;
+    glow.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    moving = Math.abs(toX - x) + Math.abs(toY - y) > 0.5;
+    if (moving) requestAnimationFrame(follow);
+  };
+  addEventListener('pointermove', event => {
+    if (event.pointerType === 'touch') return;
+    toX = event.clientX;
+    toY = event.clientY;
+    if (!glow.classList.contains('on')) { x = toX; y = toY; glow.classList.add('on'); }
+    if (!moving) { moving = true; requestAnimationFrame(follow); }
+  }, { passive: true });
+  root.addEventListener('pointerleave', () => glow.classList.remove('on'));
+}
 
 /* ---------- Entries ease in as they arrive ---------- */
 const revealItems = document.querySelectorAll('[data-reveal]');

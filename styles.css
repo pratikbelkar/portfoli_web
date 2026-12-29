@@ -2,15 +2,17 @@
    Pinned intro on the left, scrolling work on the right.
    Colours and fonts are set here. */
 :root {
-  --bg: #0d1512;
-  --raised: #15201b;
-  --ink: #e9efea;
-  --body: #a9b7af;
-  --quiet: #84948b;
-  --line: #26332d;
-  --field-line: #5f7168;
-  --accent: #f3b23c;
-  --on-accent: #1d1402;
+  --bg: #0f172a;
+  --raised: #18233b;
+  --ink: #e2e8f0;
+  --body: #9aa8bd;
+  --quiet: #8190a8;
+  --line: #25324b;
+  --field-line: #5c6d8a;
+  --accent: #5eead4;
+  --on-accent: #06231f;
+  --glow: rgba(37, 99, 235, .17);
+  --card: rgba(51, 72, 112, .38);
 
   --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
   --text: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
@@ -19,15 +21,17 @@
   color-scheme: dark;
 }
 :root[data-theme="light"] {
-  --bg: #f2f5f0;
-  --raised: #e4eae2;
-  --ink: #12201a;
-  --body: #43524a;
-  --quiet: #5b6a62;
-  --line: #d0d9d0;
-  --field-line: #7d8d84;
-  --accent: #8a5200;
-  --on-accent: #fff8ea;
+  --bg: #f1f5fb;
+  --raised: #e2e9f4;
+  --ink: #0f1b33;
+  --body: #42506a;
+  --quiet: #586781;
+  --line: #ccd6e6;
+  --field-line: #75859f;
+  --accent: #0b6b62;
+  --on-accent: #f0fffc;
+  --glow: rgba(37, 99, 235, .13);
+  --card: rgba(255, 255, 255, .75);
   color-scheme: light;
 }
 
@@ -106,6 +110,20 @@ a:hover > .out { transform: translate(2px, -2px); }
 .languages { margin-top: 12px; }
 .big-link { display: inline-block; margin-top: 32px; padding-block: 8px; font-weight: 600; }
 
+/* ---------- Cursor: soft light, and the card under it lights up ---------- */
+.glow { display: none; }
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+  .glow { display: block; position: fixed; left: -600px; top: -600px; z-index: 30; width: 1200px; height: 1200px; pointer-events: none; background: radial-gradient(closest-side, var(--glow), transparent 80%); opacity: 0; transition: opacity .5s; will-change: transform; }
+  .glow.on { opacity: 1; }
+  .entry { isolation: isolate; }
+  .entry::before { content: ""; position: absolute; inset: -20px; z-index: -1; border-radius: 12px; background: var(--card); box-shadow: inset 0 1px 0 rgba(148, 163, 184, .16); opacity: 0; transition: opacity .25s; }
+  .entry:hover::before { opacity: 1; }
+  .entry:hover h3 a { color: var(--accent); }
+  .entry:hover h3 .out { transform: translate(3px, -3px); }
+  .js .entries:has(> .entry:hover) > .entry.in:not(:hover) { opacity: .5; }
+  .js .entry.in { transition-duration: .3s; }
+}
+
 /* ---------- Pinned app screen ---------- */
 .stage { display: none; }
 
@@ -154,12 +172,12 @@ a:hover > .out { transform: translate(2px, -2px); }
     transition: opacity .5s, transform .6s var(--ease);
   }
   .stage[data-app="wordgate"] { --tint: #1f9d74; }
-  .stage[data-app="chitti"] { --tint: #b97a10; }
+  .stage[data-app="chitti"] { --tint: #2563eb; }
   .stage[data-app="cric76"] { --tint: #2b55e0; }
   .stage::before { content: ""; position: absolute; inset: -14% -28%; background: radial-gradient(closest-side, var(--tint), transparent); opacity: .28; z-index: -1; }
   .stage-screen { position: relative; height: 100%; border-radius: 24px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 28px 60px -24px rgba(0, 0, 0, .6); }
   .stage-screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .stage-card { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 26px 24px; background: #f3b23c; color: #1d1402; font: 700 clamp(2rem, 2.8vw, 2.5rem)/1 var(--display); letter-spacing: -.03em; }
+  .stage-card { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 26px 24px; background: linear-gradient(160deg, #1d4ed8, #0f2a5f); color: #f1f6ff; font: 700 clamp(2rem, 2.8vw, 2.5rem)/1 var(--display); letter-spacing: -.03em; }
   .stage-card small { font: 500 1rem/1.4 var(--text); letter-spacing: 0; }
   .stage-screen .enter { animation: screen-in .6s var(--ease) both; }
   .stage.off { opacity: 0; transform: translateY(28px); }
