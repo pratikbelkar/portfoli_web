@@ -1,169 +1,118 @@
 const root = document.documentElement;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const finePointer = window.matchMedia('(pointer: fine)').matches;
 
 /* ---------- Theme toggle (with circular reveal where supported) ---------- */
 const themeButton = document.querySelector('.theme-toggle');
 const themeMeta = document.querySelector('meta[name="theme-color"]');
-
 function syncThemeControl() {
-  const isDark = root.dataset.theme === 'dark';
-  const label = isDark ? 'Switch to light mode' : 'Switch to dark mode';
-  themeButton?.setAttribute('aria-label', label);
-  themeButton?.setAttribute('title', label);
-  themeButton?.setAttribute('aria-pressed', String(isDark));
-  if (themeMeta) themeMeta.content = isDark ? '#121110' : '#f5f1e8';
+  const isLight = root.dataset.theme === 'light';
+  themeButton?.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
+  if (themeMeta) themeMeta.content = isLight ? '#f2f5f0' : '#0d1512';
 }
 syncThemeControl();
 
-themeButton?.addEventListener('click', event => {
-  const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+themeButton?.addEventListener('click', () => {
+  const next = root.dataset.theme === 'light' ? 'dark' : 'light';
   const apply = () => {
     root.dataset.theme = next;
-    try { localStorage.setItem('portfolio-theme', next); } catch (_) { /* storage unavailable */ }
+    try { localStorage.setItem('portfolio-theme-v2', next); } catch (_) { /* storage unavailable */ }
     syncThemeControl();
   };
-
   if (!document.startViewTransition || reducedMotion) { apply(); return; }
-
-  const x = event.clientX || window.innerWidth - 40;
-  const y = event.clientY || 34;
+  const box = themeButton.getBoundingClientRect();
+  const x = box.left + box.width / 2;
+  const y = box.top + box.height / 2;
   const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
   document.startViewTransition(apply).ready.then(() => {
     root.animate(
       { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-      { duration: 650, easing: 'cubic-bezier(.2,.7,.2,1)', pseudoElement: '::view-transition-new(root)' }
+      { duration: 600, easing: 'cubic-bezier(.2,.7,.2,1)', pseudoElement: '::view-transition-new(root)' }
     );
-  });
+  }).catch(() => { /* transition skipped; the theme is already applied */ });
 });
 
-/* ---------- Mobile menu ---------- */
-const menuButton = document.querySelector('.menu-toggle');
-const menuLinks = document.querySelector('.nav-links');
-function setMenu(open) {
-  menuButton?.setAttribute('aria-expanded', String(open));
-  menuButton?.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-  menuLinks?.classList.toggle('open', open);
-}
-menuButton?.addEventListener('click', () => setMenu(menuButton.getAttribute('aria-expanded') !== 'true'));
-menuLinks?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setMenu(false)));
-document.addEventListener('keydown', event => { if (event.key === 'Escape') setMenu(false); });
+/* ---------- Highlight the section being read ---------- */
+const navLinks = [...document.querySelectorAll('.nav a')];
+const sections = navLinks.map(link => document.querySelector(link.getAttribute('href')));
 
-/* ---------- Header state + scroll progress ---------- */
-const header = document.querySelector('.site-header');
-let ticking = false;
-function onScroll() {
-  const max = document.documentElement.scrollHeight - innerHeight;
-  root.style.setProperty('--progress', max > 0 ? (scrollY / max).toFixed(4) : 0);
-  header?.classList.toggle('scrolled', scrollY > 8);
-  ticking = false;
+/* ---------- Pinned app screen: follows the entry being read ---------- */
+const stage = document.querySelector('.stage');
+const screen = document.querySelector('.stage-screen');
+const thumbs = [...document.querySelectorAll('.thumb')];
+const markers = [...document.querySelectorAll('[data-stage]')];
+let currentShot = 'assets/apps/unfeel-wallet.jpg';
+let currentMarker = null;
+
+function showShot(src, app) {
+  stage.dataset.app = app;
+  thumbs.forEach(t => t.setAttribute('aria-pressed', String(t.dataset.shot === src)));
+  if (src === currentShot) return;
+  currentShot = src;
+  let next;
+  if (src === 'chitti') { /* no screenshots yet, so show a title card */
+    next = document.createElement('div');
+    next.className = 'stage-card enter';
+    next.innerHTML = 'Online Chitti<small>In development</small>';
+  } else {
+    next = new Image();
+    next.alt = '';
+    next.className = 'enter';
+    next.src = src;
+  }
+  screen.append(next);
+  while (screen.children.length > 2) screen.firstElementChild.remove();
 }
-addEventListener('scroll', () => { if (!ticking) { requestAnimationFrame(onScroll); ticking = true; } }, { passive: true });
+
+thumbs.forEach(thumb => thumb.addEventListener('click', () => {
+  stage.classList.remove('off');
+  showShot(thumb.dataset.shot, thumb.closest('[data-stage]').dataset.stage);
+}));
+
+/* On small screens the thumbnails are the screenshots, so they are not controls */
+const wide = window.matchMedia('(min-width: 1024px)');
+const syncThumbs = () => thumbs.forEach(t => { t.disabled = !wide.matches; });
+wide.addEventListener('change', syncThumbs);
+syncThumbs();
+
+function onScroll() {
+  const line = innerHeight * 0.4;
+  let active = 0;
+  sections.forEach((section, i) => { if (section.getBoundingClientRect().top <= line) active = i; });
+  if (scrollY > 0 && scrollY + innerHeight >= root.scrollHeight - 2) active = sections.length - 1;
+  navLinks.forEach((link, i) => {
+    link.classList.toggle('active', i === active);
+    if (i === active) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current');
+  });
+
+  let marker = markers[0];
+  markers.forEach(m => { if (m.getBoundingClientRect().top <= line) marker = m; });
+  if (marker === currentMarker) return;
+  currentMarker = marker;
+  const app = marker.dataset.stage;
+  stage.classList.toggle('off', app === 'none');
+  if (app !== 'none') showShot(document.querySelector(`.app[data-stage="${app}"] .thumb`)?.dataset.shot || app, app);
+}
+let ticking = false;
+const queueScroll = () => {
+  if (ticking) return;
+  ticking = true;
+  requestAnimationFrame(() => { ticking = false; onScroll(); });
+};
+addEventListener('scroll', queueScroll, { passive: true });
+addEventListener('resize', queueScroll);
 onScroll();
 
-/* ---------- Active nav link ---------- */
-const navMap = new Map([...document.querySelectorAll('.nav-links a')].map(a => [a.getAttribute('href').slice(1), a]));
-if ('IntersectionObserver' in window) {
-  const sectionObserver = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      navMap.forEach(a => a.classList.remove('active'));
-      navMap.get(entry.target.id)?.classList.add('active');
-    });
-  }, { rootMargin: '-45% 0px -50% 0px' });
-  navMap.forEach((_, id) => { const el = document.getElementById(id); if (el) sectionObserver.observe(el); });
-  const heroSection = document.querySelector('.hero');
-  if (heroSection) sectionObserver.observe(heroSection);
-}
-
-/* ---------- Hero headline: split into words for the rise animation ---------- */
-const split = document.querySelector('.split');
-if (split && !reducedMotion) {
-  let index = 0;
-  const wrapWords = node => {
-    [...node.childNodes].forEach(child => {
-      if (child.nodeType === Node.TEXT_NODE) {
-        const frag = document.createDocumentFragment();
-        child.textContent.split(/([ \t\n]+)/).forEach(part => {
-          if (!part) return;
-          if (/^[ \t\n]+$/.test(part)) { frag.append(part); return; }
-          const word = document.createElement('span');
-          word.className = 'word';
-          const inner = document.createElement('span');
-          inner.style.setProperty('--w', index++);
-          inner.textContent = part;
-          word.append(inner);
-          frag.append(word);
-        });
-        child.replaceWith(frag);
-      } else if (child.nodeType === Node.ELEMENT_NODE) {
-        wrapWords(child);
-      }
-    });
-  };
-  wrapWords(split);
-} else if (split) {
-  split.classList.remove('split');
-}
-
-/* Release the poster intro animation so pointer parallax can ease freely */
-document.querySelectorAll('.poster').forEach(poster => {
-  poster.addEventListener('animationend', event => {
-    if (event.animationName !== 'poster-in') return;
-    poster.style.animation = 'none';
-    poster.style.opacity = '1';
-  });
-});
-
-/* ---------- Scroll reveal ---------- */
-document.querySelectorAll('[data-stagger]').forEach(group => {
-  [...group.children].forEach((child, i) => child.style.setProperty('--i', i));
-});
+/* ---------- Entries ease in as they arrive ---------- */
 const revealItems = document.querySelectorAll('[data-reveal]');
 if ('IntersectionObserver' in window && !reducedMotion) {
-  const revealObserver = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add('in');
-      revealObserver.unobserve(entry.target);
-    });
-  }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
-  revealItems.forEach(el => revealObserver.observe(el));
+  const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    entry.target.classList.add('in');
+    observer.unobserve(entry.target);
+  }), { rootMargin: '0px 0px -8% 0px' });
+  revealItems.forEach(el => observer.observe(el));
 } else {
   revealItems.forEach(el => el.classList.add('in'));
-}
-
-/* ---------- Marquee: duplicate items for a seamless loop ---------- */
-const track = document.querySelector('.marquee-track');
-if (track) {
-  [...track.children].forEach(item => {
-    const clone = item.cloneNode(true);
-    clone.setAttribute('aria-hidden', 'true');
-    track.append(clone);
-  });
-}
-
-/* ---------- Pointer effects (desktop only) ---------- */
-if (finePointer && !reducedMotion) {
-  const showcase = document.querySelector('.showcase');
-  const hero = document.querySelector('.hero');
-  hero?.addEventListener('pointermove', event => {
-    const r = showcase.getBoundingClientRect();
-    const px = ((event.clientX - (r.left + r.width / 2)) / innerWidth).toFixed(3);
-    const py = ((event.clientY - (r.top + r.height / 2)) / innerHeight).toFixed(3);
-    showcase.querySelectorAll('.poster').forEach(p => { p.style.setProperty('--px', px); p.style.setProperty('--py', py); });
-  });
-  hero?.addEventListener('pointerleave', () => {
-    showcase?.querySelectorAll('.poster').forEach(p => { p.style.setProperty('--px', 0); p.style.setProperty('--py', 0); });
-  });
-
-  document.querySelectorAll('.app-stage').forEach(stage => {
-    stage.addEventListener('pointermove', event => {
-      const r = stage.getBoundingClientRect();
-      stage.style.setProperty('--mx', `${event.clientX - r.left}px`);
-      stage.style.setProperty('--my', `${event.clientY - r.top}px`);
-    });
-  });
 }
 
 /* ---------- Copy email ---------- */
